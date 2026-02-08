@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-"""Joystick task for Open Duck Mini V2. (based on Berkeley Humanoid)"""
+"""Joystick task for ATNT. (based on Berkeley Humanoid)"""
 
 from typing import Any, Dict, Optional, Union
 import jax
@@ -27,7 +27,7 @@ from mujoco_playground._src import mjx_env
 from playground.common.collision import geoms_colliding
 
 from . import constants
-from . import base as open_duck_mini_v2_base
+from . import base as ATNT_base
 
 # from playground.common.utils import LowPassActionFilter
 from playground.common.poly_reference_motion import PolyReferenceMotion
@@ -39,7 +39,7 @@ from playground.common.rewards import (
     cost_stand_still,
     reward_alive,
 )
-from playground.open_duck_mini_v2.custom_rewards import reward_imitation
+from playground.ATNT.custom_rewards import reward_imitation
 
 # if set to false, won't require the reference data to be present and won't compute the reference motions polynoms for nothing
 USE_IMITATION_REWARD = True
@@ -102,7 +102,7 @@ def default_config() -> config_dict.ConfigDict:
     )
 
 
-class Joystick(open_duck_mini_v2_base.OpenDuckMiniV2Env):
+class Joystick(ATNT_base.ATNT):
     """Track a joystick command."""
 
     def __init__(
@@ -127,7 +127,7 @@ class Joystick(open_duck_mini_v2_base.OpenDuckMiniV2Env):
 
         if USE_IMITATION_REWARD:
             self.PRM = PolyReferenceMotion(
-                "playground/open_duck_mini_v2/data/polynomial_coefficients.pkl"
+                "playground/ATNT/data/polynomial_coefficients.pkl"
             )
 
         # Note: First joint is freejoint.
@@ -669,7 +669,7 @@ class Joystick(open_duck_mini_v2_base.OpenDuckMiniV2Env):
         return ret
 
     def sample_command(self, rng: jax.Array) -> jax.Array:
-        rng1, rng2, rng3, rng4, rng5, rng6, rng7, rng8 = jax.random.split(rng, 8)
+        rng1, rng2, rng3, rng4 = jax.random.split(rng, 4)
 
         lin_vel_x = jax.random.uniform(
             rng1, minval=self._config.lin_vel_x[0], maxval=self._config.lin_vel_x[1]
@@ -683,30 +683,6 @@ class Joystick(open_duck_mini_v2_base.OpenDuckMiniV2Env):
             maxval=self._config.ang_vel_yaw[1],
         )
 
-        neck_pitch = jax.random.uniform(
-            rng5,
-            minval=self._config.neck_pitch_range[0] * self._config.head_range_factor,
-            maxval=self._config.neck_pitch_range[1] * self._config.head_range_factor,
-        )
-
-        head_pitch = jax.random.uniform(
-            rng6,
-            minval=self._config.head_pitch_range[0] * self._config.head_range_factor,
-            maxval=self._config.head_pitch_range[1] * self._config.head_range_factor,
-        )
-
-        head_yaw = jax.random.uniform(
-            rng7,
-            minval=self._config.head_yaw_range[0] * self._config.head_range_factor,
-            maxval=self._config.head_yaw_range[1] * self._config.head_range_factor,
-        )
-
-        head_roll = jax.random.uniform(
-            rng8,
-            minval=self._config.head_roll_range[0] * self._config.head_range_factor,
-            maxval=self._config.head_roll_range[1] * self._config.head_range_factor,
-        )
-
         # With 10% chance, set everything to zero.
         return jp.where(
             jax.random.bernoulli(rng4, p=0.1),
@@ -716,10 +692,10 @@ class Joystick(open_duck_mini_v2_base.OpenDuckMiniV2Env):
                     lin_vel_x,
                     lin_vel_y,
                     ang_vel_yaw,
-                    neck_pitch,
-                    head_pitch,
-                    head_yaw,
-                    head_roll,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
                 ]
             ),
         )

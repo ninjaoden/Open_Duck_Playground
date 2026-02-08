@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-"""Base classes for Open Duck Mini V2. (based on Berkeley Humanoid)"""
+"""Base classes for ATNT. (based on Berkeley Humanoid)"""
 
 from typing import Any, Dict, Optional, Union
 
@@ -38,8 +38,8 @@ def get_assets() -> Dict[str, bytes]:
     return assets
 
 
-class OpenDuckMiniV2Env(mjx_env.MjxEnv):
-    """Base class for Open Duck Mini V2 environments."""
+class ATNT(mjx_env.MjxEnv):
+    """Base class for ATNT environments."""
 
     def __init__(
         self,

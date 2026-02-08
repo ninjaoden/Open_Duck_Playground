@@ -1,6 +1,6 @@
-<mujoco model="Open Duck Mini V2 rough terrain scene">
-  <!-- <include file="open_duck_mini_v2_no_head.xml"/> -->
-  <include file="open_duck_mini_v2_backlash.xml"/>
+<mujoco model="ATNT rough terrain scene">
+  <!-- <include file="ATNT.xml"/> -->
+  <include file="ATNT_backlash.xml"/>
 
   <statistic center="0 0 0.1" extent="0.8" meansize="0.04"/>
 
@@ -41,11 +41,6 @@
         1.368 0
         -0.784 0
 
-        0
-        0
-        0
-        0
-
         -0.003 0
         -0.065 0
         0.635 0
@@ -59,11 +54,6 @@
           -0.63
           1.368
           -0.784
-
-          0
-          0
-          0
-          0
           
           -0.003
           -0.065

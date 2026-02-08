@@ -1,13 +1,13 @@
-"""Runs training and evaluation loop for Open Duck Mini V2."""
+"""Runs training and evaluation loop for ATNT."""
 
 import argparse
 
 from playground.common import randomize
 from playground.common.runner import BaseRunner
-from playground.open_duck_mini_v2 import joystick, standing
+from playground.ATNT import joystick, standing
 
 
-class OpenDuckMiniV2Runner(BaseRunner):
+class ATNTRunner(BaseRunner):
 
     def __init__(self, args):
         super().__init__(args)
@@ -33,7 +33,7 @@ class OpenDuckMiniV2Runner(BaseRunner):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Open Duck Mini Runner Script")
+    parser = argparse.ArgumentParser(description="ATNT Runner Script")
     parser.add_argument(
         "--output_dir",
         type=str,
@@ -55,7 +55,7 @@ def main() -> None:
     # )
     args = parser.parse_args()
 
-    runner = OpenDuckMiniV2Runner(args)
+    runner = ATNTRunner(args)
 
     runner.train()
 

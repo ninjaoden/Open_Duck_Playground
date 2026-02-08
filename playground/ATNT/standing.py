@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-"""Standing task for Open Duck Mini V2. (based on Berkeley Humanoid)"""
+"""Standing task for ATNT. (based on Berkeley Humanoid)"""
 
 from typing import Any, Dict, Optional, Union
 import jax
@@ -27,7 +27,7 @@ from mujoco_playground._src import mjx_env
 from playground.common.collision import geoms_colliding
 
 from . import constants
-from . import base as open_duck_mini_v2_base
+from . import base as ATNT_base
 from playground.common.poly_reference_motion import PolyReferenceMotion
 from playground.common.rewards import (
     cost_orientation,
@@ -35,7 +35,6 @@ from playground.common.rewards import (
     cost_action_rate,
     cost_stand_still,
     reward_alive,
-    cost_head_pos,
 )
 
 # if set to false, won't require the reference data to be present and won't compute the reference motions polynoms for nothing
@@ -80,7 +79,6 @@ def default_config() -> config_dict.ConfigDict:
                 stand_still=-0.3,  # was -1.0 TODO try to relax this a bit ?
                 alive=20.0,
                 # imitation=1.0,
-                head_pos=-2.0,
             ),
             tracking_sigma=0.01,  # was working at 0.01
         ),
@@ -100,7 +98,7 @@ def default_config() -> config_dict.ConfigDict:
     )
 
 
-class Standing(open_duck_mini_v2_base.OpenDuckMiniV2Env):
+class Standing(ATNT_base.ATNT):
     """Standing policy"""
 
     def __init__(
@@ -125,7 +123,7 @@ class Standing(open_duck_mini_v2_base.OpenDuckMiniV2Env):
 
         if USE_IMITATION_REWARD:
             self.PRM = PolyReferenceMotion(
-                "playground/open_duck_mini_v2/data/polynomial_coefficients.pkl"
+                "playground/ATNT/data/polynomial_coefficients.pkl"
             )
 
         # Note: First joint is freejoint.
@@ -593,69 +591,12 @@ class Standing(open_duck_mini_v2_base.OpenDuckMiniV2Env):
                 self.get_actuator_joints_qpos(data.qpos),
                 self.get_actuator_joints_qvel(data.qvel),
                 self._default_actuator,
-                True
-            ),
-            "head_pos": cost_head_pos(
-                self.get_actuator_joints_qpos(data.qpos),
-                self.get_actuator_joints_qvel(data.qvel),
-                info["command"],
+                False,
             ),
         }
 
         return ret
 
     def sample_command(self, rng: jax.Array) -> jax.Array:
-        rng1, rng2, rng3, rng4, rng5, rng6, rng7, rng8 = jax.random.split(rng, 8)
-
-        # lin_vel_x = jax.random.uniform(
-        #     rng1, minval=self._config.lin_vel_x[0], maxval=self._config.lin_vel_x[1]
-        # )
-        # lin_vel_y = jax.random.uniform(
-        #     rng2, minval=self._config.lin_vel_y[0], maxval=self._config.lin_vel_y[1]
-        # )
-        # ang_vel_yaw = jax.random.uniform(
-        #     rng3,
-        #     minval=self._config.ang_vel_yaw[0],
-        #     maxval=self._config.ang_vel_yaw[1],
-        # )
-
-        neck_pitch = jax.random.uniform(
-            rng5,
-            minval=self._config.neck_pitch_range[0] * self._config.head_range_factor,
-            maxval=self._config.neck_pitch_range[1] * self._config.head_range_factor,
-        )
-
-        head_pitch = jax.random.uniform(
-            rng6,
-            minval=self._config.head_pitch_range[0] * self._config.head_range_factor,
-            maxval=self._config.head_pitch_range[1] * self._config.head_range_factor,
-        )
-
-        head_yaw = jax.random.uniform(
-            rng7,
-            minval=self._config.head_yaw_range[0] * self._config.head_range_factor,
-            maxval=self._config.head_yaw_range[1] * self._config.head_range_factor,
-        )
-
-        head_roll = jax.random.uniform(
-            rng8,
-            minval=self._config.head_roll_range[0] * self._config.head_range_factor,
-            maxval=self._config.head_roll_range[1] * self._config.head_range_factor,
-        )
-
-        # With 10% chance, set everything to zero.
-        return jp.where(
-            jax.random.bernoulli(rng4, p=0.1),
-            jp.zeros(7),
-            jp.hstack(
-                [
-                    0.0,
-                    0.0,
-                    0.0,
-                    neck_pitch,
-                    head_pitch,
-                    head_yaw,
-                    head_roll,
-                ]
-            ),
-        )
+        del rng
+        return jp.zeros(7)
